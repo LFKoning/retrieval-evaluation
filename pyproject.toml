@@ -1,0 +1,47 @@
+[project]
+name = "rag-evaluation-sklearn"
+version = "0.0.1"
+
+# Optional descriptive information for the project.
+description = "RAG evaluation on scikit-learn documentation."
+keywords = [
+    "RAG", "evaluation", "scikit-learn", "Azure AI"
+]
+readme = "README.md"
+
+# Fill in authors and maintainers here.
+authors = [
+    {name = "Lukas Koning", email = "lukas.koning@afm.nl"},
+]
+maintainers = [
+    {name = "Lukas Koning", email = "lukas.koning@afm.nl"},
+]
+
+# Optional classifications.
+# See: https://pypi.org/classifiers/
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Private :: AFM internal package",
+]
+
+# Python version and dependencies
+requires-python = ">=3.12"
+dependencies = [
+    "azure-identity ~= 1.25.0",
+    "azure-search-documents ~= 11.5.3",
+    "azure-storage-blob ~= 12.26.0",
+    "ipykernel ~= 6.30.1",
+    "langchain ~= 0.3.27",
+    "openai ~= 1.108.1",
+    "pandas ~= 2.3.2",
+]
+
+[project.optional-dependencies]
+# Regular development dependencies.
+dev = [
+    "ruff == 0.13.1",
+]
