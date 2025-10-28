@@ -1,7 +1,8 @@
+from langchain_core.messages import SystemMessage
 from langchain_core.prompts import PromptTemplate
 
 
-GENERATE_PROMPT = PromptTemplate.from_template(
+GENERATE_SYSTEM = SystemMessage(
 """
 You are an agent that generates questions from provided text. Your job is to generate a question and provide the relevant sections from the text as references.
 
@@ -10,47 +11,72 @@ Instructions:
 2. Extract all significant facts that answer the generated question.
 3. Format the response in JSON format with two fields:
    - 'question': A question directly related to these facts, ensuring it can only be answered using the references provided.
-   - 'references': A list of JSON objects with the following fields: 'content': the text section that answers the question, 'start_chunk': the index of the start chunk, 'end_chunk': the index of the end chunk. These are inclusive indices.
+   - 'references': A list of JSON objects with two fields:
+      - 'content': the text section that answers the question.
+      - 'start_chunk': the index of the start chunk.
+      - 'end_chunk': the index of the end chunk.
 
-Notes: 
-Make the question more specific.
-Do not ask a question about multiple topics. 
-Do not ask a question with over 5 references.
+Notes:
+- Make the question more specific.
+- Make the question about a single topics.
+- Do not ask a question with over 5 references.
 
 Example:
 
-Text: "<start_chunk_0>Experiment A: The temperature control test showed that at higher temperatures, the reaction rate inc<end_chunk_0><start_chunk_1>reased significantly, resulting in quicker product formation. However, at extremely high temperature<end_chunk_1><start_chunk_2>s, the reaction yield decreased due to the degradation of reactants.
+Text:
 
-Experiment B: The pH sensitivi<end_chunk_2><start_chunk_3>ty test revealed that the reaction is highly dependent on acidity, with optimal results at a pH of 7<end_chunk_3><start_chunk_4>. Deviating from this pH level in either direction led to a substantial drop in yield.
+<chunk_0>Experiment A: The temperature control test showed that at higher temperatures, the reaction rate inc
+<chunk_1>reased significantly, resulting in quicker product formation. However, at extremely high temperature
+<chunk_2>s, the reaction yield decreased due to the degradation of reactants. Experiment B: The pH sensitivi
+<chunk_3>ty test revealed that the reaction is highly dependent on acidity, with optimal results at a pH of 7
+<chunk_4>. Deviating from this pH level in either direction led to a substantial drop in yield. Experiment C
+<chunk_5>: In the enzyme activity assay, it was found that the presence of a specific enzyme accelerated the
+<chunk_6>reaction by a factor of 3. The absence of the enzyme, however, led to a sluggish reaction with an ex
+<chunk_7>tended completion time. Experiment D: The light exposure trial demonstrated that UV light stimulate
+<chunk_8>d the reaction, making it complete in half the time compared to the absence of light. Conversely, pr
+<chunk_9>olonged light exposure led to unwanted side reactions that contaminated the final product.
 
-Experiment C<end_chunk_4><start_chunk_5>: In the enzyme activity assay, it was found that the presence of a specific enzyme accelerated the <end_chunk_5><start_chunk_6>reaction by a factor of 3. The absence of the enzyme, however, led to a sluggish reaction with an ex<end_chunk_6><start_chunk_7>tended completion time.
+Response:
 
-Experiment D: The light exposure trial demonstrated that UV light stimulate<end_chunk_7><start_chunk_8>d the reaction, making it complete in half the time compared to the absence of light. Conversely, pr<end_chunk_8><start_chunk_9>olonged light exposure led to unwanted side reactions that contaminated the final product.
-<end_chunk_9>"
-
-Response: {
-  'oath': "I will not use the word 'and' in the question unless it is part of a proper noun. I will also make sure the question is concise.",
-  'question': 'What experiments were done in this paper?',
-  'references': [{
-    'content': 'Experiment A: The temperature control test showed that at higher temperatures, the reaction rate increased significantly, resulting in quicker product formation.',
-    'start_chunk': 0,
-    'end_chunk': 1,
-  }, {
-    'content': 'Experiment B: The pH sensitivity test revealed that the reaction is highly dependent on acidity, with optimal results at a pH of 7.',
-    'start_chunk': 2,
-    'end_chunk': 3,
-  }, {
-    'content': 'Experiment C: In the enzyme activity assay, it was found that the presence of a specific enzyme accelerated the reaction by a factor of 3.',
-    'start_chunk': 4,
-    'end_chunk': 6,
-  }, {
-    'content': 'Experiment D: The light exposure trial demonstrated that UV light stimulated the reaction, making it complete in half the time compared to the absence of light.',
-    'start_chunk': 7,
-    'end_chunk': 8,
-  }]
+{
+    "question": "What experiments were done in this paper?",
+    "references": [
+        {
+            "content": "Experiment A: The temperature control test showed that at higher temperatures, the reaction rate increased significantly, resulting in quicker product formation.",
+            "start_chunk": 0,
+            "end_chunk": 1
+        },
+        {
+            "content": "Experiment B: The pH sensitivity test revealed that the reaction is highly dependent on acidity, with optimal results at a pH of 7.",
+            "start_chunk": 2,
+            "end_chunk": 3
+        },
+        {
+            "content": "Experiment C: In the enzyme activity assay, it was found that the presence of a specific enzyme accelerated the reaction by a factor of 3.",
+            "start_chunk": 4,
+            "end_chunk": 6
+        },
+        {
+            "content": "Experiment D: The light exposure trial demonstrated that UV light stimulated the reaction, making it complete in half the time compared to the absence of light.",
+            "start_chunk": 7,
+            "end_chunk": 8
+        }
+    ]
 }
-
-DO NOT USE THE WORD 'and' IN THE QUESTION UNLESS IT IS PART OF A PROPER NOUN. YOU MUST INCLUDE THE OATH ABOVE IN YOUR RESPONSE.
-YOU MUST ALSO NOT REPEAT A QUESTION THAT HAS ALREADY BEEN USED.
 """
 )
+
+
+GENERATE_PROMPT = PromptTemplate.from_template("""
+Text:
+
+{document}
+
+The following questions have already been used:
+
+{prev_questions}
+
+Do not repeat the above questions. Make your next question unique.
+
+Respond in JSON with a question and references. The references must contain the exact answer, the start_chunk, and the end_chunk.
+""")
